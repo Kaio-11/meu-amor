@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#020408"/>
+<title>Para Você — Meu Universo Inteiro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+:root{
+  --deep:#020408; --cosmos:#06090f; --nebula:#1a0a2e; --nebula2:#0d0520;
+  --thread:#c8102e; --thread-glow:#ff4060;
+  --gold:#d4a853; --gold-soft:#f0d080;
+  --cream:#f5f0e8; --muted:rgba(245,240,232,.72); --faint:rgba(245,240,232,.38);
+  --blush:#f7d6e0; --lavender:#c9b8f0;
+  --glass:rgba(26,10,46,.45); --glass-hvy:rgba(26,10,46,.72);
+  --border-g:rgba(212,168,83,.28); --border-l:rgba(201,184,240,.22);
+  --shadow:0 28px 80px rgba(0,0,0,.48);
+  --ease-out:cubic-bezier(.22,.68,0,1.2);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:var(--deep);color:var(--cream);font-family:'Cormorant Garamond',Georgia,serif;overflow-x:hidden}
+body::selection{background:rgba(212,168,83,.28)}
+a,button,input{font:inherit}
+button{cursor:pointer;border:0;background:none}
+
+/* ── NOISE OVERLAY ── */
+.noise{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.038;
+  background-image:radial-gradient(circle at 20% 20%,#fff 0 1px,transparent 1px),
+                   radial-gradient(circle at 80% 80%,#fff 0 1px,transparent 1px);
+  background-size:48px 48px,60px 60px;mix-blend-mode:screen}
+
+/* ── ABERTURA ── */
+.abertura{
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:1.5rem;
+  background:radial-gradient(circle at 50% 42%,rgba(212,168,83,.10),transparent 28%),
+             radial-gradient(circle at 22% 18%,rgba(201,184,240,.14),transparent 28%),
+             radial-gradient(circle at 78% 70%,rgba(200,16,46,.14),transparent 30%),
+             linear-gradient(180deg,#020408,#080313 62%,#020408);
+  transition:opacity .85s ease,visibility .85s ease;
+}
+.abertura.oculta{opacity:0;visibility:hidden;pointer-events:none}
+.abertura-card{
+  width:min(640px,100%);text-align:center;
+  padding:clamp(2rem,5vw,4rem);
+  border:1px solid rgba(212,168,83,.22);border-radius:32px;
+  background:linear-gradient(135deg,rgba(26,10,46,.6),rgba(2,4,8,.46));
+  box-shadow:var(--shadow);backdrop-filter:blur(20px);
+  animation:entranceFloat 1.1s var(--ease-out) forwards;
+}
+.abertura-simbolo{font-size:3.2rem;color:var(--gold);margin-bottom:1rem;
+  filter:drop-shadow(0 0 18px rgba(212,168,83,.38));animation:pulseGold 3s ease infinite}
+.abertura-title{font-size:clamp(2.4rem,7vw,4.8rem);font-weight:300;line-height:1.07}
+.abertura-title em{color:var(--blush);font-style:italic}
+.abertura-text{margin:1.3rem auto 1rem;max-width:460px;color:var(--muted);font-size:1.18rem;line-height:1.82;font-weight:300}
+.abertura-musica{margin:0 auto 2rem;max-width:460px;color:rgba(245,240,232,.52);font-family:'Inter',sans-serif;
+  font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.abertura-musica strong{color:var(--gold-soft);font-weight:500}
+.abrir-btn{
+  display:inline-flex;align-items:center;gap:.6rem;
+  padding:1rem 1.6rem;border-radius:999px;
+  color:#140817;background:linear-gradient(135deg,var(--gold-soft),var(--gold));
+  font-family:'Inter',sans-serif;font-size:.78rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;
+  box-shadow:0 14px 42px rgba(212,168,83,.24);
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+.abrir-btn:hover{transform:translateY(-3px);box-shadow:0 20px 55px rgba(212,168,83,.35)}
+.abrir-btn:active{transform:translateY(0) scale(.98)}
+
+/* ── CENA CINEMATOGRÁFICA ── */
+.cena{
+  position:fixed;inset:0;z-index:995;
+  opacity:0;visibility:hidden;pointer-events:none;
+  background:#020408;
+  transition:opacity 1s ease,visibility 1s ease;
+  overflow:hidden;
+}
+.cena.ativa{opacity:1;visibility:visible}
+#canvas-cena{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cena-legenda{
+  position:absolute;left:50%;bottom:clamp(3.5rem,9vh,7rem);
+  width:min(740px,90%);transform:translateX(-50%);
+  text-align:center;z-index:2;
+}
+.cena-frase{
+  font-size:clamp(1.3rem,3.8vw,2.5rem);line-height:1.4;font-weight:300;
+  color:rgba(245,240,232,.55);text-shadow:0 0 40px rgba(0,0,0,.8);
+  opacity:0;transform:translateY(16px);
+  transition:opacity .95s ease,transform .95s ease,color 1s ease;
+}
+.cena-frase.ativa{opacity:1;transform:translateY(0)}
+.cena-frase em{color:var(--blush);font-style:italic}
+.cena-legenda.claro .cena-frase{color:rgba(255,248,244,.88);text-shadow:0 0 30px rgba(255,244,232,.1),0 0 30px rgba(0,0,0,.5)}
+.cena-legenda.claro .cena-frase em{color:#ffe8ef}
+.cena-barra{margin:1.4rem auto 0;width:min(300px,70vw);height:1px;background:rgba(245,240,232,.14);overflow:hidden}
+.cena-barra span{display:block;width:0;height:100%;background:linear-gradient(90deg,rgba(212,168,83,.2),var(--gold-soft),var(--blush));box-shadow:0 0 16px rgba(247,214,224,.3)}
+.cena.ativa .cena-barra span{animation:barraCrescer 20s cubic-bezier(.18,.75,.16,1) forwards}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:center;align-items:center;
+  gap:clamp(.7rem,1.8vw,2rem);padding:1.1rem 1.5rem;
+  background:linear-gradient(to bottom,rgba(2,4,8,.94),rgba(2,4,8,.55) 60%,transparent);
+  backdrop-filter:blur(8px);
+}
+.nav-link{
+  color:rgba(245,240,232,.52);text-decoration:none;
+  font-family:'Inter',sans-serif;font-size:.68rem;
+  letter-spacing:.16em;text-transform:uppercase;
+  transition:color .22s ease,transform .22s ease;white-space:nowrap;
+}
+.nav-link:hover{color:var(--gold-soft);transform:translateY(-1px)}
+
+/* ── MUSIC BTN ── */
+.music-btn{
+  position:fixed;right:1rem;bottom:1rem;z-index:90;
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.78rem 1rem;border-radius:999px;
+  background:rgba(26,10,46,.75);color:rgba(245,240,232,.72);
+  border:1px solid rgba(212,168,83,.22);
+  backdrop-filter:blur(16px);
+  font-family:'Inter',sans-serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;
+  transition:transform .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.music-btn:hover{transform:translateY(-2px);color:var(--gold-soft);border-color:rgba(212,168,83,.45)}
+.music-btn.tocando{color:var(--gold-soft);border-color:rgba(212,168,83,.55);box-shadow:0 0 28px rgba(212,168,83,.14)}
+.music-btn .disc{
+  display:inline-block;font-size:.85rem;
+  transition:transform .3s ease;
+}
+.music-btn.tocando .disc{animation:girarDisc 2.2s linear infinite}
+
+/* ── SEÇÃO UNIVERSO ── */
+#universo{position:relative;width:100%;min-height:100svh;overflow:hidden;isolation:isolate;touch-action:pan-y}
+#canvas-universo{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:manipulation}
+.lyric-stars{position:absolute;inset:0;z-index:18;pointer-events:none}
+.ls{
+  position:absolute;max-width:min(230px,24vw);
+  color:rgba(245,240,232,.68);font-size:clamp(.72rem,1.12vw,.95rem);
+  font-style:italic;font-weight:300;line-height:1.5;letter-spacing:.02em;
+  text-shadow:0 0 22px rgba(0,0,0,.52),0 0 18px rgba(247,214,224,.08);
+  opacity:0;transform:translateY(10px);
+  animation:lyricIn 1.8s ease forwards, lyricFloat 14s ease-in-out infinite;
+  pointer-events:auto;cursor:pointer;border:0;background:rgba(2,4,8,.02);text-align:left;padding:.45rem .45rem .45rem 1.35rem;touch-action:manipulation;-webkit-tap-highlight-color:rgba(240,208,128,.16);border-radius:999px;
+  transition:color .28s ease,text-shadow .28s ease,transform .28s ease;
+}
+.ls::before{content:'';position:absolute;left:0;top:.9em;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#f7d6e0 34%,#f0d080 70%,rgba(240,208,128,0) 100%);box-shadow:0 0 0 5px rgba(247,214,224,.08),0 0 20px rgba(247,214,224,.78),0 0 42px rgba(240,208,128,.42);animation:musicStarPulse 2.8s ease-in-out infinite}
+.ls::after{content:'♪';position:absolute;left:-.35rem;top:-.45rem;color:rgba(240,208,128,.72);font-size:.82rem;text-shadow:0 0 14px rgba(240,208,128,.45);opacity:.78}
+.ls:hover,.ls:focus-visible,.ls.ativa{color:rgba(255,248,244,.97);text-shadow:0 0 26px rgba(247,214,224,.28),0 0 30px rgba(0,0,0,.52);outline:none;background:rgba(26,10,46,.18)}
+.ls:hover::before,.ls:focus-visible::before,.ls.ativa::before{box-shadow:0 0 0 8px rgba(247,214,224,.14),0 0 34px rgba(247,214,224,.96),0 0 64px rgba(240,208,128,.66)}
+.ls.a{top:17%;left:9%;animation-delay:1.1s,3.2s}
+.ls.b{top:25%;right:10%;animation-delay:2s,4s}
+.ls.c{top:57%;left:8%;animation-delay:2.7s,4.8s}
+.ls.d{top:65%;right:12%;animation-delay:3.3s,5.5s}
+.ls.e{top:38%;left:5.5%;animation-delay:3.9s,6.2s}
+.ls.f{top:43%;right:5.5%;animation-delay:4.5s,7s}
+.ls.g{top:78%;left:38%;animation-delay:5.1s,7.6s}
+.hero-text{
+  position:absolute;top:50%;left:50%;
+  width:min(840px,92%);transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;z-index:10;
+}
+.hero-eyebrow{
+  color:var(--gold);font-family:'Inter',sans-serif;font-size:.7rem;
+  letter-spacing:.28em;text-transform:uppercase;
+  margin-bottom:1rem;opacity:0;animation:fadeUp .9s ease .4s forwards;
+}
+.hero-title{
+  font-size:clamp(2.8rem,8vw,6.2rem);font-weight:300;line-height:1.07;
+  opacity:0;animation:fadeUp .9s ease .8s forwards;
+}
+.hero-title em{color:var(--blush);font-style:italic;text-shadow:0 0 28px rgba(247,214,224,.12)}
+.hero-sub{
+  max-width:580px;margin:1.5rem auto 0;
+  color:rgba(245,240,232,.68);font-size:clamp(1rem,2vw,1.25rem);
+  font-weight:300;font-style:italic;line-height:1.7;
+  opacity:0;animation:fadeUp .9s ease 1.2s forwards;
+}
+.scroll-hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.55rem;
+  color:var(--faint);font-family:'Inter',sans-serif;font-size:.6rem;
+  letter-spacing:.2em;text-transform:uppercase;
+  opacity:0;animation:fadeIn .9s ease 2.2s forwards;
+}
+.scroll-line{width:1px;height:44px;background:linear-gradient(to bottom,var(--faint),transparent);animation:scrollPulse 2.2s ease infinite}
+
+/* ── ESTRELAS-MÚSICA ── */
+/* tooltip do nome ao passar o mouse */
+.star-tip{
+  position:absolute;
+  pointer-events:none;z-index:20;
+  white-space:nowrap;
+  font-family:'Inter',sans-serif;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(245,240,232,.72);
+  background:rgba(13,5,32,.78);
+  border:1px solid rgba(212,168,83,.28);
+  padding:.35rem .75rem;border-radius:999px;
+  backdrop-filter:blur(12px);
+  opacity:0;transform:translateY(4px);
+  transition:opacity .28s ease,transform .28s ease;
+  text-shadow:none;
+}
+.star-tip.vis{opacity:1;transform:translateY(0)}
+
+/* card de memória */
+.mem-card{
+  position:fixed;z-index:200;
+  width:min(340px,90vw);
+  padding:1.6rem 1.8rem 1.5rem;
+  border-radius:24px;
+  background:linear-gradient(135deg,rgba(20,8,36,.92),rgba(6,3,16,.96));
+  border:1px solid rgba(212,168,83,.32);
+  box-shadow:0 32px 90px rgba(0,0,0,.6),0 0 0 1px rgba(212,168,83,.06);
+  backdrop-filter:blur(24px);
+  opacity:0;transform:translateY(16px) scale(.96);
+  transition:opacity .45s var(--ease-out),transform .45s var(--ease-out);
+  pointer-events:none;
+}
+.mem-card.vis{
+  opacity:1;transform:translateY(0) scale(1);
+  pointer-events:auto;
+}
+.mem-card-close{
+  position:absolute;top:.8rem;right:.9rem;
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(245,240,232,.06);
+  color:rgba(245,240,232,.45);font-size:.9rem;
+  display:grid;place-items:center;
+  transition:background .2s ease,color .2s ease;cursor:pointer;
+}
+.mem-card-close:hover{background:rgba(245,240,232,.12);color:rgba(245,240,232,.8)}
+.mem-card-eyebrow{
+  font-family:'Inter',sans-serif;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:.6rem;
+}
+.mem-card-titulo{
+  font-size:1.22rem;font-style:italic;font-weight:300;
+  color:var(--blush);line-height:1.3;margin-bottom:.7rem;
+}
+.mem-card-artista{
+  font-family:'Inter',sans-serif;font-size:.68rem;letter-spacing:.08em;
+  color:rgba(245,240,232,.48);margin-bottom:1.1rem;text-transform:uppercase;
+}
+.mem-card-frase{
+  font-size:1.02rem;font-style:italic;font-weight:300;
+  color:rgba(245,240,232,.8);line-height:1.72;
+  border-left:2px solid rgba(212,168,83,.4);
+  padding-left:.9rem;margin-bottom:1.2rem;
+}
+.mem-card-progress{
+  height:2px;background:rgba(245,240,232,.1);border-radius:999px;overflow:hidden;
+  margin-bottom:.5rem;
+}
+.mem-card-progress-bar{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,var(--gold),var(--blush));
+  transition:width .3s linear;
+}
+.mem-card-hint{
+  font-family:'Inter',sans-serif;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(245,240,232,.28);text-align:center;
+}
+
+/* anel de explosão ao clicar na estrela */
+.star-burst{
+  position:absolute;border-radius:50%;pointer-events:none;z-index:15;
+  border:1.5px solid rgba(240,208,128,.7);
+  animation:burstRing .9s ease forwards;
+}
+@keyframes burstRing{
+  0%{width:0;height:0;opacity:.9;transform:translate(-50%,-50%)}
+  100%{width:80px;height:80px;opacity:0;transform:translate(-50%,-50%)}
+}
+
+/* ── SHARED SECTION STYLES ── */
+section{position:relative}
+.shell{width:min(1100px,calc(100% - 2rem));margin:0 auto}
+.eyebrow{
+  font-family:'Inter',sans-serif;font-size:.68rem;
+  letter-spacing:.26em;text-transform:uppercase;color:var(--gold);
+  margin-bottom:1rem;text-align:center;
+}
+.sec-title{
+  font-size:clamp(2.1rem,5vw,4rem);font-weight:300;
+  text-align:center;line-height:1.12;
+}
+.sec-title em{color:var(--blush);font-style:italic}
+
+/* ── FIO DO DESTINO ── */
+#fio{
+  min-height:100svh;display:grid;place-items:center;
+  padding:7rem 1rem;overflow:hidden;
+  background:radial-gradient(circle at 50% 48%,rgba(200,16,46,.075),transparent 24%),
+             linear-gradient(to bottom,var(--deep),var(--nebula));
+}
+#canvas-fio{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.92}
+.fio-body{position:relative;z-index:2;width:min(720px,100%);text-align:center}
+.kanji{
+  font-size:clamp(2.8rem,9vw,5.5rem);color:rgba(200,16,46,.52);
+  margin:.5rem 0 .9rem;
+  text-shadow:0 0 38px rgba(200,16,46,.18),0 0 80px rgba(200,16,46,.06);
+  animation:kanjiPulse 4s ease-in-out infinite;
+}
+.fio-desc{
+  max-width:620px;margin:1.8rem auto 0;
+  color:rgba(245,240,232,.76);font-size:clamp(1.08rem,2vw,1.26rem);
+  font-weight:300;line-height:1.98;
+}
+.fio-desc strong{color:var(--blush);font-weight:400}
+
+/* ── HISTÓRIA / TIMELINE ── */
+#historia{padding:7rem 1rem;background:var(--nebula);overflow:hidden}
+#historia::before{
+  content:'';position:absolute;top:0;left:50%;
+  width:1px;height:100%;
+  background:linear-gradient(to bottom,transparent,rgba(212,168,83,.3) 14%,rgba(212,168,83,.26) 86%,transparent);
+}
+.historia-hdr{margin-bottom:5rem;position:relative;z-index:2}
+.timeline{max-width:860px;margin:0 auto;position:relative;z-index:2}
+.tl-item{
+  display:grid;grid-template-columns:1fr 68px 1fr;
+  margin-bottom:3.5rem;align-items:start;
+}
+.tl-item:nth-child(even) .tl-card{grid-column:3}
+.tl-item:nth-child(even) .tl-void{grid-column:1;order:-1}
+.tl-card{
+  padding:1.65rem;
+  border:1px solid var(--border-g);border-radius:20px;
+  background:linear-gradient(135deg,rgba(26,10,46,.68),rgba(13,5,32,.5));
+  backdrop-filter:blur(14px);
+  box-shadow:0 16px 50px rgba(0,0,0,.18);
+  transition:transform .35s ease,box-shadow .35s ease;
+}
+.tl-card:hover{transform:translateY(-4px);box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.tl-year{font-family:'Inter',sans-serif;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.65rem}
+.tl-event{color:var(--blush);font-size:1.28rem;font-style:italic;margin-bottom:.72rem}
+.tl-text{color:rgba(245,240,232,.72);font-size:1rem;font-weight:300;line-height:1.88}
+.tl-dot{display:flex;justify-content:center;padding-top:1.85rem}
+.tl-dot-c{
+  width:14px;height:14px;border-radius:50%;
+  background:var(--gold);border:3px solid var(--nebula);
+  box-shadow:0 0 0 8px rgba(212,168,83,.08),0 0 24px rgba(212,168,83,.5);
+}
+
+/* ── GALERIA ── */
+#galeria{padding:7rem 1rem;background:var(--deep);overflow:hidden}
+.galeria-hdr{margin-bottom:3.5rem;text-align:center}
+.galeria-hint{margin-top:.9rem;color:rgba(245,240,232,.5);font-size:1rem;font-style:italic}
+.galeria-grid{
+  max-width:1140px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:18px;grid-auto-flow:dense;
+}
+.foto-slot{
+  min-height:200px;aspect-ratio:1;
+  position:relative;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;border-radius:24px;cursor:pointer;
+  border:1px solid rgba(201,184,240,.16);
+  background:radial-gradient(circle at 25% 18%,rgba(212,168,83,.10),transparent 36%),
+             linear-gradient(135deg,rgba(26,10,46,.8),rgba(6,9,15,.95));
+  box-shadow:0 18px 56px rgba(0,0,0,.18);
+  transition:transform .4s ease,border-color .4s ease,box-shadow .4s ease;
+}
+.foto-slot::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 36%,rgba(2,4,8,.14) 100%);
+  z-index:1;pointer-events:none;
+}
+.foto-slot.hero{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:450px}
+.foto-slot.wide{grid-column:span 2;aspect-ratio:16/10;min-height:220px}
+.foto-slot.tall{grid-row:span 2;aspect-ratio:auto;min-height:450px}
+.foto-slot:hover{transform:translateY(-5px) scale(1.013);border-color:rgba(240,208,128,.44);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.foto-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.03);transition:transform .8s ease,filter .8s ease}
+.foto-slot:hover img{transform:scale(1.08);filter:saturate(1.08) contrast(1.03) brightness(1.01)}
+.foto-ph{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:1.6rem;text-align:center;z-index:2;transition:opacity .3s ease}
+.foto-ph-icon{font-size:2.2rem;color:rgba(212,168,83,.48)}
+.foto-ph-txt{font-family:'Inter',sans-serif;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,240,232,.38);line-height:1.6}
+.foto-caption{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:3rem 1.2rem 1rem;
+  background:linear-gradient(transparent,rgba(2,4,8,.92));
+  color:rgba(245,240,232,.86);font-size:1rem;font-style:italic;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .35s ease,transform .35s ease;z-index:3;
+}
+.foto-slot:hover .foto-caption{opacity:1;transform:translateY(0)}
+.foto-instrucao{
+  text-align:center;margin-top:1.8rem;
+  font-family:'Inter',sans-serif;font-size:.62rem;
+  letter-spacing:.14em;text-transform:uppercase;color:rgba(245,240,232,.2);
+}
+.clear-btn{
+  display:inline-block;margin-top:.6rem;
+  font-family:'Inter',sans-serif;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(245,240,232,.25);text-decoration:underline;cursor:pointer;
+  background:none;border:none;transition:color .22s ease;
+}
+.clear-btn:hover{color:rgba(247,214,224,.55)}
+
+/* ── TRILHA SONORA ── */
+#trilha{padding:7rem 1rem;background:linear-gradient(180deg,rgba(3,6,12,1),rgba(10,6,20,1))}
+.trilha-hdr{text-align:center;margin-bottom:3.5rem}
+.trilha-intro{max-width:720px;margin:1rem auto 0;color:rgba(245,240,232,.64);font-size:1.04rem;line-height:1.92}
+.playlist{max-width:900px;margin:3rem auto 0;display:grid;gap:1rem}
+.song{
+  display:flex;align-items:flex-start;gap:1.2rem;
+  padding:1.2rem 1.4rem;border-radius:20px;
+  background:linear-gradient(135deg,rgba(26,10,46,.5),rgba(6,9,15,.88));
+  border:1px solid rgba(201,184,240,.13);
+  transition:border-color .3s ease,transform .3s ease,box-shadow .3s ease;
+}
+.song:hover{border-color:rgba(212,168,83,.32);transform:translateX(4px);box-shadow:0 12px 40px rgba(0,0,0,.15)}
+.song-num{
+  font-family:'Inter',sans-serif;font-size:.72rem;font-weight:600;
+  color:rgba(212,168,83,.5);min-width:24px;padding-top:.18rem;letter-spacing:.04em;
+}
+.song-info{flex:1}
+.song-title{font-size:1.12rem;color:rgba(255,246,240,.92);margin-bottom:.22rem}
+.song-why{font-size:.9rem;color:rgba(245,240,232,.52);line-height:1.58}
+.song-why em{color:var(--gold-soft);font-style:normal}
+
+/* ── CITAÇÕES ── */
+#citacoes{padding:7rem 1rem;background:linear-gradient(to bottom,var(--deep),var(--nebula2))}
+.citacoes-hdr{margin-bottom:3.8rem}
+.citacoes-grid{max-width:920px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+.cit-card{
+  padding:2rem;
+  border-left:2px solid rgba(212,168,83,.5);
+  background:rgba(26,10,46,.34);border-radius:0 20px 20px 0;
+  backdrop-filter:blur(10px);
+  transition:background .3s ease,transform .3s ease;
+}
+.cit-card:nth-child(even){border-left:none;border-right:2px solid rgba(201,184,240,.48);border-radius:20px 0 0 20px}
+.cit-card:hover{background:rgba(26,10,46,.55);transform:translateY(-3px)}
+.cit-text{color:rgba(245,240,232,.84);font-size:1.18rem;font-style:italic;line-height:1.88;margin-bottom:1rem}
+.cit-text::before{content:'\201C';color:var(--gold);font-size:1.6rem;line-height:0;vertical-align:-.2em}
+.cit-text::after{content:'\201D';color:var(--gold);font-size:1.6rem;line-height:0;vertical-align:-.2em}
+.cit-fonte{font-family:'Inter',sans-serif;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+
+/* ── CARTA ── */
+#carta{
+  padding:8rem 1rem 6rem;
+  background:radial-gradient(circle at 80% 10%,rgba(212,168,83,.07),transparent 26%),
+             radial-gradient(circle at 15% 85%,rgba(200,16,46,.07),transparent 28%),
+             var(--nebula2);
+  display:flex;flex-direction:column;align-items:center;
+}
+.carta-hdr{margin-bottom:3rem}
+.carta-env{
+  max-width:740px;width:100%;
+  position:relative;overflow:hidden;
+  padding:clamp(2rem,5vw,4.2rem);
+  border:1px solid rgba(212,168,83,.28);border-radius:32px;
+  background:linear-gradient(135deg,rgba(26,10,46,.85),rgba(13,5,32,.94));
+  box-shadow:var(--shadow);
+}
+.carta-env::before,.carta-env::after{content:'';position:absolute;border-radius:999px;pointer-events:none}
+.carta-env::before{top:-90px;right:-90px;width:240px;height:240px;background:radial-gradient(circle,rgba(212,168,83,.08),transparent 70%)}
+.carta-env::after{bottom:-70px;left:-70px;width:190px;height:190px;background:radial-gradient(circle,rgba(200,16,46,.07),transparent 70%)}
+.carta-data{font-family:'Inter',sans-serif;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:2.4rem;position:relative;z-index:1}
+.carta-saudacao{color:var(--blush);font-size:1.48rem;font-style:italic;margin-bottom:2rem;position:relative;z-index:1}
+.carta-corpo{color:rgba(245,240,232,.82);font-size:clamp(1.08rem,2vw,1.18rem);font-weight:300;line-height:2.04;position:relative;z-index:1}
+.carta-corpo p{margin-bottom:1.5rem}
+.dest{color:var(--blush);font-style:italic}
+.carta-ass{margin-top:3rem;text-align:right;color:var(--gold-soft);font-size:1.3rem;font-style:italic;position:relative;z-index:1}
+.carta-ass-nome{color:var(--gold);font-size:1.68rem;margin-top:.4rem}
+
+/* ── FOOTER ── */
+footer{padding:3rem 1rem;background:var(--deep);text-align:center;border-top:1px solid rgba(212,168,83,.1)}
+.footer-kanji{font-size:1.9rem;color:rgba(200,16,46,.42);margin-bottom:.8rem}
+.footer-txt{font-family:'Inter',sans-serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,240,232,.22)}
+
+/* ── LIGHTBOX ── */
+.lightbox{position:fixed;inset:0;z-index:900;display:none;place-items:center;padding:1rem;background:rgba(2,4,8,.88);backdrop-filter:blur(16px)}
+.lightbox.ativa{display:grid}
+.lightbox img{max-width:min(100%,1000px);max-height:84vh;object-fit:contain;border-radius:22px;box-shadow:var(--shadow)}
+.lightbox-close{position:fixed;top:1rem;right:1rem;width:46px;height:46px;border-radius:999px;background:rgba(26,10,46,.75);color:var(--cream);border:1px solid rgba(212,168,83,.22);font-family:'Inter',sans-serif;font-size:1.1rem;display:grid;place-items:center;transition:background .22s ease}
+.lightbox-close:hover{background:rgba(26,10,46,1)}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .75s ease,transform .75s ease}
+.reveal.vis{opacity:1;transform:translateY(0)}
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes lyricIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes lyricFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes musicStarPulse{0%,100%{transform:scale(1);opacity:.82}50%{transform:scale(1.42);opacity:1}}
+@keyframes scrollPulse{0%,100%{opacity:.35;transform:scaleY(1)}50%{opacity:.72;transform:scaleY(1.15)}}
+@keyframes entranceFloat{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes barraCrescer{0%{width:8%;opacity:.35}40%{width:48%;opacity:.65}78%{width:88%;opacity:.9}100%{width:100%;opacity:1}}
+@keyframes pulseGold{0%,100%{filter:drop-shadow(0 0 18px rgba(212,168,83,.38))}50%{filter:drop-shadow(0 0 30px rgba(212,168,83,.62))}}
+@keyframes kanjiPulse{0%,100%{text-shadow:0 0 38px rgba(200,16,46,.18),0 0 80px rgba(200,16,46,.06)}50%{text-shadow:0 0 50px rgba(200,16,46,.32),0 0 100px rgba(200,16,46,.12)}}
+@keyframes girarDisc{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:760px){
+  nav{justify-content:flex-start;gap:.9rem;overflow-x:auto;padding:.95rem 1rem;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  .nav-link{font-size:.62rem}
+  .music-btn{right:.75rem;bottom:.75rem;padding:.7rem .85rem}
+  #historia::before{left:1.35rem}
+  .tl-item{grid-template-columns:28px 1fr;gap:.9rem;margin-bottom:2.3rem}
+  .tl-dot{grid-column:1;grid-row:1;padding-top:1.65rem}
+  .tl-void{display:none}
+  .tl-item .tl-card,.tl-item:nth-child(even) .tl-card{grid-column:2}
+  .tl-dot-c{width:12px;height:12px;border-width:2px}
+  .galeria-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .foto-slot{min-height:170px;border-radius:18px}
+  .foto-slot.hero,.foto-slot.wide{grid-column:span 2;min-height:280px}
+  .foto-slot.tall{grid-row:span 1;min-height:280px}
+  .citacoes-grid,.playlist{grid-template-columns:1fr}
+  .cit-card,.cit-card:nth-child(even){border-left:2px solid rgba(212,168,83,.42);border-right:none;border-radius:0 18px 18px 0}
+  .lyric-stars{z-index:30;pointer-events:none}
+  .ls{max-width:42vw;font-size:.68rem;padding:.42rem .38rem .42rem 1.25rem;background:rgba(2,4,8,.06);backdrop-filter:blur(2px)}
+  .ls::before{width:9px;height:9px;top:.82em}
+  .ls.a{top:15%;left:6%;right:auto;display:block}
+  .ls.b{top:19%;right:5%;left:auto;display:block}
+  .ls.c{top:35%;left:5%;right:auto;display:block}
+  .ls.d{top:41%;right:5%;left:auto;display:block}
+  .ls.e{top:59%;left:5%;right:auto;display:block}
+  .ls.f{top:63%;right:5%;left:auto;display:block}
+  .ls.g{top:78%;left:50%;right:auto;transform:translateX(-50%);display:block}
+}
+@media(max-width:430px){
+  .abertura-card{border-radius:22px}
+  .hero-title{font-size:clamp(2.4rem,14vw,3.8rem)}
+  .sec-title{font-size:2.2rem}
+  .galeria-grid{grid-template-columns:1fr}
+  .foto-slot,.foto-slot.hero,.foto-slot.wide,.foto-slot.tall{grid-column:span 1;grid-row:span 1;min-height:240px}
+  .lyric-stars{z-index:35}
+  .ls{max-width:47vw;font-size:.61rem;line-height:1.35;padding:.38rem .34rem .38rem 1.18rem;background:rgba(2,4,8,.12);display:block!important}
+  .ls::before{width:8px;height:8px;top:.74em;box-shadow:0 0 0 4px rgba(247,214,224,.08),0 0 18px rgba(247,214,224,.76),0 0 36px rgba(240,208,128,.42)}
+  .ls::after{font-size:.68rem;top:-.36rem}
+  .ls.a{top:13%;left:4%;right:auto;transform:none}
+  .ls.b{top:17%;right:4%;left:auto;transform:none}
+  .ls.c{top:31%;left:4%;right:auto;transform:none}
+  .ls.d{top:38%;right:4%;left:auto;transform:none}
+  .ls.e{top:57%;left:4%;right:auto;transform:none}
+  .ls.f{top:62%;right:4%;left:auto;transform:none}
+  .ls.g{top:79%;left:50%;right:auto;transform:translateX(-50%)}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="noise" aria-hidden="true"></div>
+
+<!-- ABERTURA -->
+<section class="abertura" id="abertura" aria-label="Abertura do presente">
+  <div class="abertura-card">
+    <div class="abertura-simbolo" aria-hidden="true">赤い糸</div>
+    <p class="eyebrow" style="text-align:center;margin-bottom:.8rem">12 de junho · um presente para você</p>
+    <h1 class="abertura-title">Antes de entrar,<br><em>lembra disso</em></h1>
+    <p class="abertura-text">Tem histórias que não começam de repente. Elas vão sendo puxadas por um fio invisível, até duas pessoas entenderem que sempre estavam indo uma em direção à outra.</p>
+    <p class="abertura-musica">Ao abrir, começa a tocar:<br><strong>Raça Negra — Me Leva Junto Com Você</strong></p>
+    <button class="abrir-btn" type="button" onclick="abrirPresente()">
+      <span class="disc" aria-hidden="true">♪</span> Abrir com nossa música ✦
+    </button>
+  </div>
+</section>
+
+<!-- CENA CINEMATOGRÁFICA -->
+<section class="cena" id="cena" aria-label="Cena de abertura">
+  <canvas id="canvas-cena" aria-hidden="true"></canvas>
+  <div class="cena-legenda" id="cena-legenda">
+    <p class="cena-frase ativa" id="cena-frase">O universo não começou com barulho.<br>Começou com <em>duas luzes</em> procurando uma à outra.</p>
+    <div class="cena-barra" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav aria-label="Navegação">
+  <a class="nav-link" href="#universo">Universo</a>
+  <a class="nav-link" href="#fio">Fio do destino</a>
+  <a class="nav-link" href="#historia">Nossa história</a>
+  <a class="nav-link" href="#galeria">Galeria</a>
+  <a class="nav-link" href="#citacoes">Palavras</a>
+  <a class="nav-link" href="#carta">Carta</a>
+</nav>
+
+<button class="music-btn" type="button" id="music-btn" onclick="toggleMusica()" aria-label="Tocar ou pausar música">
+  <span class="disc" aria-hidden="true">♫</span> Me Leva Junto
+</button>
+<audio id="musica" loop preload="auto">
+  <source src="raca-negra-me-leva-junto-com-voce.mp3" type="audio/mpeg"/>
+</audio>
+
+<!-- UNIVERSO -->
+<section id="universo">
+  <canvas id="canvas-universo" aria-hidden="true"></canvas>
+  <div class="lyric-stars" aria-label="Estrelas musicais clicáveis">
+    <button class="ls a" type="button" data-music="m1">“Me leva junto com você”</button>
+    <button class="ls b" type="button" data-music="m2">“Quando bate aquela saudade”</button>
+    <button class="ls c" type="button" data-music="m3">“Meu riso é tão feliz contigo”</button>
+    <button class="ls d" type="button" data-music="m4">“Eu te devoro”</button>
+    <button class="ls e" type="button" data-music="m5">“Palavras no corpo”</button>
+    <button class="ls f" type="button" data-music="m6">“Amor, meu grande amor”</button>
+    <button class="ls g" type="button" data-music="m7">“Preciso dizer que te amo”</button>
+  </div>
+  <div class="hero-text">
+    <p class="hero-eyebrow">12 de junho · dia dos namorados</p>
+    <h2 class="hero-title">Em todo o universo,<br><em>só você</em></h2>
+    <p class="hero-sub">Entre todas as estrelas, sempre foi você.</p>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">
+    <span>Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- FIO DO DESTINO -->
+<section id="fio">
+  <canvas id="canvas-fio" aria-hidden="true"></canvas>
+  <div class="fio-body reveal">
+    <p class="eyebrow">赤い糸 · Akai Ito</p>
+    <div class="kanji" aria-label="Akai Ito">赤い糸</div>
+    <h2 class="sec-title">O fio vermelho<br><em>do destino</em></h2>
+    <p class="fio-desc">
+      Na mitologia japonesa, existe um fio vermelho invisível que conecta as almas destinadas a se encontrar.
+      Ele pode esticar, entrelaçar, até enroscar — mas <strong>nunca se rompe</strong>.<br><br>
+      Quando você tinha dezesseis anos e eu dezoito, esse fio já nos puxava sem que soubéssemos.
+      E aqui estamos: cada fase da vida, cada mudança, <strong>sempre de mãos dadas</strong>.
+    </p>
+  </div>
+</section>
+
+<!-- NOSSA HISTÓRIA -->
+<section id="historia">
+  <div class="historia-hdr reveal">
+    <p class="eyebrow">Linha do tempo</p>
+    <h2 class="sec-title">Nossa <em>história</em></h2>
+  </div>
+  <div class="timeline">
+    <article class="tl-item reveal">
+      <div class="tl-card">
+        <p class="tl-year">O começo</p>
+        <p class="tl-event">Quando nos conhecemos</p>
+        <p class="tl-text">Eu com dezoito anos, você com dezesseis — quase dezessete. O mundo ainda era enorme pra gente. E mesmo assim, já tinha algo que puxava um pro outro. Essa época de descobertas foi a mais bonita.</p>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-c"></div></div>
+      <div class="tl-void"></div>
+    </article>
+    <article class="tl-item reveal">
+      <div class="tl-void"></div>
+      <div class="tl-dot"><div class="tl-dot-c"></div></div>
+      <div class="tl-card">
+        <p class="tl-year">As mudanças</p>
+        <p class="tl-event">O período mais intenso</p>
+        <p class="tl-text">Nenhuma fase da vida tem tantas transformações quanto a nossa. Tudo mudando ao mesmo tempo — dentro e fora da gente. E você estava lá. Sempre. A única coisa que não mudou fui eu querendo você.</p>
+      </div>
+    </article>
+    <article class="tl-item reveal">
+      <div class="tl-card">
+        <p class="tl-year">Juntos</p>
+        <p class="tl-event">Nas fases mais difíceis</p>
+        <p class="tl-text">Tem momentos que a vida aperta de um jeito que dói. E você sempre foi minha constante. Não preciso de tudo resolvido se tenho você do lado. Isso é suficiente. Isso é tudo.</p>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-c"></div></div>
+      <div class="tl-void"></div>
+    </article>
+    <article class="tl-item reveal">
+      <div class="tl-void"></div>
+      <div class="tl-dot"><div class="tl-dot-c"></div></div>
+      <div class="tl-card">
+        <p class="tl-year">Hoje</p>
+        <p class="tl-event">12 de junho de 2026</p>
+        <p class="tl-text">O mesmo fio vermelho que nos encontrou continua aqui, mais forte do que nunca. Eu quero continuar mudando, crescendo, vivendo — mas <em>só junto com você</em>.</p>
+      </div>
+    </article>
+    <article class="tl-item reveal">
+      <div class="tl-card">
+        <p class="tl-year">Sempre</p>
+        <p class="tl-event">O que vem pela frente</p>
+        <p class="tl-text">Ainda há tanto universo pra explorar juntos. Tanta vida, tanto amor, tantas fases pela frente. E eu não quero nenhuma delas sem a sua mão na minha.</p>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-c"></div></div>
+      <div class="tl-void"></div>
+    </article>
+  </div>
+</section>
+
+<!-- GALERIA -->
+<section id="galeria">
+  <div class="galeria-hdr reveal">
+    <p class="eyebrow">Memórias</p>
+    <h2 class="sec-title">Nossos <em>momentos</em></h2>
+    <p class="galeria-hint">Clique em qualquer quadro para adicionar uma foto. Duplo clique para ampliar.</p>
+  </div>
+  <div class="galeria-grid reveal">
+    <div class="foto-slot hero" onclick="abrirFoto(this)" data-index="0"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">A foto que resume tudo</div></div><div class="foto-caption">O nosso melhor momento</div></div>
+    <div class="foto-slot" onclick="abrirFoto(this)" data-index="1"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">Seu sorriso favorito</div></div><div class="foto-caption">Você sorrindo</div></div>
+    <div class="foto-slot tall" onclick="abrirFoto(this)" data-index="2"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">Um retrato inesquecível</div></div><div class="foto-caption">Um pedaço de você</div></div>
+    <div class="foto-slot" onclick="abrirFoto(this)" data-index="3"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">Um detalhe delicado</div></div><div class="foto-caption">O jeito que eu te vejo</div></div>
+    <div class="foto-slot wide" onclick="abrirFoto(this)" data-index="4"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">Um lugar que guarda a gente</div></div><div class="foto-caption">Um cenário nosso</div></div>
+    <div class="foto-slot" onclick="abrirFoto(this)" data-index="5"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">Um abraço</div></div><div class="foto-caption">Onde eu sempre quero ficar</div></div>
+    <div class="foto-slot" onclick="abrirFoto(this)" data-index="6"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">Um olhar</div></div><div class="foto-caption">Do jeito que você me olha</div></div>
+    <div class="foto-slot" onclick="abrirFoto(this)" data-index="7"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">Mais uma memória</div></div><div class="foto-caption">Uma lembrança doce</div></div>
+    <div class="foto-slot wide" onclick="abrirFoto(this)" data-index="8"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">Uma aventura juntos</div></div><div class="foto-caption">Indo ao encontro da vida</div></div>
+    <div class="foto-slot" onclick="abrirFoto(this)" data-index="9"><div class="foto-ph"><div class="foto-ph-icon">✦</div><div class="foto-ph-txt">O espaço reservado</div></div><div class="foto-caption">Para o que ainda vamos viver</div></div>
+  </div>
+<input type="file" id="file-input" accept="image/*" style="display:none" onchange="carregarFoto(event)"/>
+</section>
+
+<!-- CITAÇÕES -->
+<section id="citacoes">
+  <div class="citacoes-hdr reveal">
+    <p class="eyebrow">Palavras que nos pertencem</p>
+    <h2 class="sec-title">O que o amor <em>diz</em></h2>
+  </div>
+  <div class="citacoes-grid">
+    <article class="cit-card reveal"><p class="cit-text">Você não é simplesmente o que escolhi — você é o que o universo escolheu por mim, antes de eu saber que precisava.</p><p class="cit-fonte">Para você · de mim</p></article>
+    <article class="cit-card reveal"><p class="cit-text">Onde quer que você vá, eu te sigo. Não porque preciso, mas porque qualquer lugar com você já é onde eu quero estar.</p><p class="cit-fonte">Para você · de mim</p></article>
+    <article class="cit-card reveal"><p class="cit-text">Crescer é inevitável. Mas crescer junto, com alguém que vira o seu espelho e o seu oposto ao mesmo tempo — isso é um milagre.</p><p class="cit-fonte">Para você · de mim</p></article>
+    <article class="cit-card reveal"><p class="cit-text">Não foi só amor. Foi cuidado, respeito, presença e escolha. Foi você ficando quando a vida parecia confusa demais.</p><p class="cit-fonte">O que eu sinto</p></article>
+    <article class="cit-card reveal"><p class="cit-text">Com dezoito anos eu já sabia que não queria descobrir a vida sem você. Cada ano depois disso só me prova que eu estava certo.</p><p class="cit-fonte">Para você · de mim</p></article>
+    <article class="cit-card reveal"><p class="cit-text">Tem mil palavras que inventei só pra te dizer. Mas quando você está perto, só uma basta: você.</p><p class="cit-fonte">Para você · de mim</p></article>
+  </div>
+</section>
+
+<!-- CARTA -->
+<section id="carta">
+  <div class="carta-hdr reveal" style="text-align:center">
+    <p class="eyebrow">Uma carta</p>
+    <h2 class="sec-title">Do fundo do <em>meu universo</em></h2>
+  </div>
+  <div class="carta-env reveal">
+    <p class="carta-data">12 de junho · Dia dos Namorados · 2026</p>
+    <p class="carta-saudacao">Para você, meu amor —</p>
+    <div class="carta-corpo">
+      <p>Existe uma lenda japonesa que diz que um fio vermelho invisível conecta as pessoas que são destinadas a se encontrar. Ele não escolhe o momento certo, não espera as condições perfeitas — ele simplesmente <span class="dest">existe, e nos puxou um pro outro</span>.</p>
+      <p>Quando a gente se conheceu, eu tinha dezoito anos e você dezesseis. Era uma época em que tudo na vida estava mudando ao mesmo tempo — o corpo, os pensamentos, o que a gente queria do mundo. A fase mais intensa de qualquer ser humano. E você estava lá no meio de tudo isso. <span class="dest">Não como um escape — como uma âncora</span>.</p>
+      <p>Eu quis mudar. Quis crescer, aprender, errar e tentar de novo. E em tudo isso, a única coisa constante foi você. Não porque você me prendeu — pelo contrário. Porque ao seu lado me sinto <span class="dest">livre pra ser quem eu sou</span>.</p>
+      <p>Esse site é pequeno perto do que sinto. O universo aqui é só metáfora — o universo de verdade é o espaço que existe entre a gente quando você ri, quando você me olha sem dizer nada, quando você simplesmente <span class="dest">está aqui</span>.</p>
+      <p>Obrigado por existir. Obrigado por ser você. Obrigado por dividir todas as fases mais complicadas da vida com alguém que te ama do fundo do coração — <span class="dest">que sou eu</span>.</p>
+    </div>
+    <div class="carta-ass">
+      Com todo o amor que cabe no meu universo,
+      <div class="carta-ass-nome">✦ Kaio Soares ✦</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="footer-kanji" aria-hidden="true">赤い糸</p>
+  <p class="footer-txt">Feito com amor por Kaio Soares · Dia dos Namorados · 2026</p>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="fecharLightbox(event)">
+
+<!-- TOOLTIP ESTRELA-MÚSICA -->
+<div class="star-tip" id="star-tip"></div>
+
+<!-- CARD DE MEMÓRIA -->
+<div class="mem-card" id="mem-card" role="dialog" aria-modal="true" aria-label="Memória musical">
+  <button class="mem-card-close" id="mem-close" aria-label="Fechar" onclick="fecharMemCard()">×</button>
+  <p class="mem-card-eyebrow">✦ memória do universo</p>
+  <p class="mem-card-titulo" id="mem-titulo"></p>
+  <p class="mem-card-artista" id="mem-artista"></p>
+  <p class="mem-card-frase" id="mem-frase"></p>
+  <div class="mem-card-progress"><div class="mem-card-progress-bar" id="mem-bar"></div></div>
+  <p class="mem-card-hint">tocando em loop · clique em outra estrela para trocar</p>
+</div>
+  <button class="lightbox-close" type="button" aria-label="Fechar">×</button>
+  <img id="lightbox-img" alt="Foto ampliada"/>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────
+   UTILITÁRIOS
+───────────────────────────────────────────────────────── */
+const PRM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const raf = PRM ? ()=>{} : requestAnimationFrame;
+
+function hexRgba(hex, a) {
+  const c = hex.replace('#','');
+  return `rgba(${parseInt(c.slice(0,2),16)},${parseInt(c.slice(2,4),16)},${parseInt(c.slice(4,6),16)},${a})`;
+}
+const clamp = (v, lo=0, hi=1) => Math.min(hi, Math.max(lo, v));
+const mix   = (a, b, t) => a + (b-a)*t;
+const ease3 = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+const smooth= x => x*x*(3-2*x);
+
+/* ─────────────────────────────────────────────────────────
+   ÁUDIO
+───────────────────────────────────────────────────────── */
+const $audio = document.getElementById('musica');
+const $mbtn  = document.getElementById('music-btn');
+let crescendo = false;
+
+function setMusicaBtnEstado() {
+  const tocando = !$audio.paused;
+  $mbtn.querySelector('.disc').style.animationPlayState = tocando ? 'running' : 'paused';
+  $mbtn.classList.toggle('tocando', tocando);
+  $mbtn.innerHTML = `<span class="disc" aria-hidden="true">♫</span> ${tocando ? 'Pausar' : 'Me Leva Junto'}`;
+}
+
+function playMusica(volume = .72) {
+  $audio.volume = volume;
+  $audio.play().then(setMusicaBtnEstado).catch(() => {
+    $mbtn.innerHTML = '<span class="disc" aria-hidden="true">♫</span> Toque para ouvir';
+  });
+}
+
+function toggleMusica() {
+  if ($audio.paused) { playMusica(); } else { $audio.pause(); setMusicaBtnEstado(); }
+}
+
+function crescerVolume(alvo=.74, durMs=16000) {
+  crescendo = true;
+  const t0 = performance.now();
+  const v0 = $audio.volume;
+  function step(now) {
+    if (!crescendo) return;
+    const p = clamp((now-t0)/durMs);
+    $audio.volume = Math.min(alvo, mix(v0, alvo, smooth(p)));
+    if (p < 1) raf(step); else crescendo = false;
+  }
+  raf(step);
+}
+
+/* ─────────────────────────────────────────────────────────
+   ABERTURA → CENA CINEMATOGRÁFICA
+───────────────────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded', () => {
+  localStorage.removeItem('presente-aberto');
+  if (window.location.hash) history.replaceState(null,'',location.pathname+location.search);
+  window.scrollTo(0,0);
+  restaurarFotos();
+});
+
+function abrirPresente() {
+  document.getElementById('abertura').classList.add('oculta');
+  $audio.volume = .08;
+  $audio.play().then(() => { crescendo=false; crescerVolume(.72, 18000); setMusicaBtnEstado(); }).catch(()=>{});
+  iniciarCena();
+}
+
+const FRASES = [
+  { txt:'O universo não começou de repente.<br>Começou com <em>duas luzes</em> procurando uma à outra.', claro:false, ms:0 },
+  { txt:'Eu e você vínhamos de longe,<br>como <em>dois cometas</em> puxados pelo mesmo destino.', claro:false, ms:3800 },
+  { txt:'Quando a gente se tocou, a luz não explodiu de uma vez.<br>Ela respirou, cresceu e virou <em>Nós</em>.', claro:true,  ms:8400 },
+  { txt:'E no meio dessa luz, tudo ficou doce:<br>mel, beijo e presença — misturados devagar.', claro:true,  ms:12600 },
+  { txt:'Só depois, quase em silêncio,<br>o fio vermelho apareceu para continuar a nossa história.', claro:true,  ms:16500 },
+];
+
+function iniciarCena() {
+  const cena = document.getElementById('cena');
+  cena.classList.add('ativa');
+  window.scrollTo({top:0,behavior:'smooth'});
+  FRASES.forEach(f => setTimeout(() => mudarFrase(f.txt, f.claro), f.ms));
+  setTimeout(() => {
+    document.getElementById('fio')?.scrollIntoView({behavior:'smooth'});
+  }, 20200);
+  setTimeout(() => {
+    cena.classList.remove('ativa');
+    document.getElementById('universo')?.classList.remove('universo-off');
+  }, 21800);
+}
+
+function mudarFrase(html, claro=false) {
+  const el = document.getElementById('cena-frase');
+  const leg = document.getElementById('cena-legenda');
+  el.classList.remove('ativa');
+  setTimeout(() => {
+    el.innerHTML = html;
+    leg.classList.toggle('claro', claro);
+    el.classList.add('ativa');
+  }, 480);
+}
+
+/* ─────────────────────────────────────────────────────────
+   CANVAS: CENA CINEMATOGRÁFICA — DOIS COMETAS → NÓS
+───────────────────────────────────────────────────────── */
+(function cenaCinema() {
+  const cv = document.getElementById('canvas-cena');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  let W=0, H=0, stars=[], t0=null;
+  const PR = Math.min(window.devicePixelRatio||1, 2);
+
+  function resize() {
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width  = W*PR; cv.height = H*PR;
+    ctx.setTransform(PR,0,0,PR,0,0);
+    stars = Array.from({length: Math.max(160, (W*H)/3000)}, () => ({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*1.2+.2, a:Math.random()*.5+.1,
+      ph:Math.random()*Math.PI*2,
+    }));
+  }
+
+  function bg(luz) {
+    const g = ctx.createRadialGradient(W*.5,H*.44,0, W*.5,H*.44, Math.max(W,H)*.8);
+    g.addColorStop(0, `rgb(${~~mix(14,38,luz)},${~~mix(5,18,luz)},${~~mix(32,55,luz)})`);
+    g.addColorStop(.5,`rgb(${~~mix(5,18,luz*.6)},${~~mix(8,12,luz*.4)},${~~mix(14,26,luz*.7)})`);
+    g.addColorStop(1, `rgb(${~~mix(2,16,luz*.5)},${~~mix(4,8,luz*.2)},${~~mix(7,16,luz*.5)})`);
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }
+
+  function drawStars(now, fade) {
+    stars.forEach(s => {
+      const tw = .55+Math.sin(now*.0015+s.ph)*.35;
+      ctx.globalAlpha = s.a*tw*(1-fade*.38);
+      ctx.fillStyle='#fff';
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha=1;
+  }
+
+  function cometa(x,y,dx,dy,cor,lbl,sz,a) {
+    const m=Math.hypot(dx,dy)||1, nx=dx/m, ny=dy/m, tail=100+sz*20;
+    const g=ctx.createLinearGradient(x-nx*tail,y-ny*tail,x,y);
+    g.addColorStop(0,hexRgba(cor,0)); g.addColorStop(.3,hexRgba(cor,.06*a)); g.addColorStop(1,hexRgba(cor,.7*a));
+    ctx.strokeStyle=g; ctx.lineWidth=sz*1.9; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x-nx*tail,y-ny*tail); ctx.lineTo(x,y); ctx.stroke();
+    const glow=ctx.createRadialGradient(x,y,0,x,y,sz*11);
+    glow.addColorStop(0,hexRgba(cor,.4*a)); glow.addColorStop(.4,hexRgba(cor,.12*a)); glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(x,y,sz*11,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=a; ctx.fillStyle=cor; ctx.beginPath(); ctx.arc(x,y,sz,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.font=`600 13px Inter,sans-serif`; ctx.textAlign='center'; ctx.fillStyle=cor;
+    ctx.globalAlpha=.82*a; ctx.fillText(lbl,x,y+sz*3+18); ctx.globalAlpha=1;
+  }
+
+  function fioPath(p1,p2,now,forca) {
+    const pts=[];
+    for(let i=0;i<=60;i++) {
+      const q=i/60;
+      pts.push({
+        x: mix(p1.x,p2.x,q)+Math.sin(q*16+now*.0022)*14*forca,
+        y: mix(p1.y,p2.y,q)+Math.cos(q*10-now*.0016)*10*forca+Math.sin(q*Math.PI*3)*7*forca
+      });
+    }
+    return pts;
+  }
+
+  function drawFio(pts, alpha) {
+    if(pts.length<2) return;
+    ctx.strokeStyle=hexRgba('#ff5a73',.1+.08*(1-alpha)); ctx.lineWidth=5.5; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length-1;i++){const xc=(pts[i].x+pts[i+1].x)/2,yc=(pts[i].y+pts[i+1].y)/2;ctx.quadraticCurveTo(pts[i].x,pts[i].y,xc,yc)}
+    ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y); ctx.stroke();
+    ctx.strokeStyle=hexRgba('#c8102e',.6); ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length-1;i++){const xc=(pts[i].x+pts[i+1].x)/2,yc=(pts[i].y+pts[i+1].y)/2;ctx.quadraticCurveTo(pts[i].x,pts[i].y,xc,yc)}
+    ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y); ctx.stroke();
+  }
+
+  function drawNos(cx,cy,p,now) {
+    ctx.save();
+    const fs=Math.min(W*.16,mix(36,128,p));
+    const gr=ctx.createLinearGradient(cx-130,cy-44,cx+130,cy+44);
+    gr.addColorStop(0,`rgba(255,250,245,${.14+p*.72})`);
+    gr.addColorStop(.5,`rgba(247,214,224,${.2+p*.65})`);
+    gr.addColorStop(1,`rgba(240,208,128,${.16+p*.55})`);
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font=`300 ${fs}px Cormorant Garamond,serif`;
+    ctx.shadowColor='rgba(255,232,220,.45)'; ctx.shadowBlur=28+26*p;
+    // Halo
+    const hl=ctx.createRadialGradient(cx,cy,0,cx,cy,fs*1.1);
+    hl.addColorStop(0,`rgba(255,248,242,${.15+p*.22})`); hl.addColorStop(.5,`rgba(247,214,224,${.07+p*.1})`); hl.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=hl; ctx.beginPath(); ctx.arc(cx,cy,fs*1.1,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=gr; ctx.fillText('Nós',cx,cy-2);
+    // Orbita de partículas
+    for(let i=0;i<12;i++){
+      const ang=Math.PI*2*i/12+now*.0004;
+      const rad=fs*(.46+(i%3)*.05);
+      ctx.fillStyle=i%2?'rgba(247,214,224,.24)':'rgba(240,208,128,.2)';
+      ctx.beginPath(); ctx.arc(cx+Math.cos(ang)*rad, cy+Math.sin(ang)*rad*.58, 1.8+(i%2)*.6, 0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function frame(now) {
+    const ativo=document.getElementById('cena')?.classList.contains('ativa');
+    if(ativo && t0===null) t0=now;
+    if(!ativo){ t0=null; requestAnimationFrame(frame); return; }
+
+    const dur=20000, tempo=now-t0, p=clamp(tempo/dur);
+    const aprox=ease3(clamp(p/.46));
+    const impacto=ease3(clamp((p-.43)/.18));
+    const nos=smooth(clamp((p-.52)/.20));
+    const clarear=clamp((p-.88)/.12);
+    const cx=W*.5, cy=H*.44;
+
+    ctx.clearRect(0,0,W,H);
+    bg(Math.max(impacto*.46, nos*.55, clarear*.78));
+    drawStars(now, impacto*.7);
+
+    const eu  ={x:mix(-W*.08,cx-8,aprox), y:mix(H*.78,cy+8,aprox)+Math.sin(aprox*5.6)*H*.034};
+    const vc  ={x:mix(W*1.08,cx+8,aprox), y:mix(H*.16,cy-8,aprox)+Math.sin(.9+aprox*5.2)*H*.031};
+    const eu0 ={x:mix(-W*.08,cx-8,Math.max(0,aprox-.01)), y:mix(H*.78,cy+8,Math.max(0,aprox-.01))+Math.sin(Math.max(0,aprox-.01)*5.6)*H*.034};
+    const vc0 ={x:mix(W*1.08,cx+8,Math.max(0,aprox-.01)), y:mix(H*.16,cy-8,Math.max(0,aprox-.01))+Math.sin(.9+Math.max(0,aprox-.01)*5.2)*H*.031};
+
+    const fioF = 1-impacto*.7;
+    const fio=fioPath(eu,vc,now,fioF);
+    drawFio(fio, impacto);
+
+    const aC=clamp(1-clamp((p-.56)/.18));
+    if(aC>0){
+      cometa(eu.x,eu.y,eu.x-eu0.x,eu.y-eu0.y,'#d4a853','Eu', 5.1+aprox*1.1,aC);
+      cometa(vc.x,vc.y,vc.x-vc0.x,vc.y-vc0.y,'#f7d6e0','Você',5.5+aprox*1.1,aC);
+    }
+
+    if(impacto>0){
+      const r=Math.max(W,H)*mix(.02,.74,impacto);
+      const fl=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(10,r));
+      fl.addColorStop(0,`rgba(255,248,238,${.88-impacto*.12})`);
+      fl.addColorStop(.18,`rgba(247,214,224,${.6-impacto*.14})`);
+      fl.addColorStop(.4,`rgba(212,168,83,${.28-impacto*.18})`);
+      fl.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=fl; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+    }
+
+    if(nos>0) drawNos(cx,cy,nos,now);
+
+    if(clarear>0){
+      ctx.fillStyle=`rgba(255,253,250,${.18+clarear*.74})`;
+      ctx.fillRect(0,0,W,H);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize',resize,{passive:true});
+  resize(); requestAnimationFrame(frame);
+})();
+
+/* ─────────────────────────────────────────────────────────
+   ESTRELAS-MÚSICA — dados e sistema de áudio
+───────────────────────────────────────────────────────── */
+const MUSICAS = [
+  {
+    id:'m1', titulo:'Me Leva Junto Com Você', artista:'Raça Negra',
+    frase:'“Me leva junto com você.”',
+    col:'#f0d080', r:6.3, px:.095, py:.175, z:3.25,
+    src:'raca-negra-me-leva-junto-com-voce.mp3', inicio:0, dur:0,
+  },
+  {
+    id:'m2', titulo:'Quando Bate Aquela Saudade', artista:'Rubel',
+    frase:'“Quando bate aquela saudade.”',
+    col:'#d4b8f0', r:6.0, px:.80, py:.255, z:3.1,
+    src:'rubel-quando-bate-aquela-saudade.mp3', inicio:0, dur:0,
+  },
+  {
+    id:'m3', titulo:'Meu riso é tão feliz contigo', artista:'Velha Infância',
+    frase:'“Meu riso é tão feliz contigo.”',
+    col:'#c9b8f0', r:5.9, px:.085, py:.575, z:3.12,
+    src:'meu-riso-tao-feliz-contigo.mp3', inicio:0, dur:0,
+  },
+  {
+    id:'m4', titulo:'Eu Te Devoro', artista:'Djavan',
+    frase:'“Eu te devoro.”',
+    col:'#ffd4a0', r:5.9, px:.84, py:.655, z:3.05,
+    src:'djavan-eu-te-devoro.mp3', inicio:0, dur:0,
+  },
+  {
+    id:'m5', titulo:'Palavras no Corpo', artista:'Gal Costa',
+    frase:'“Palavras no corpo.”',
+    col:'#ffc2d8', r:5.7, px:.06, py:.39, z:3.05,
+    src:'gal-costa-palavras-no-corpo.mp3', inicio:0, dur:0,
+  },
+  {
+    id:'m6', titulo:'Amor, Meu Grande Amor', artista:'Angela Ro Ro',
+    frase:'“Amor, meu grande amor.”',
+    col:'#f0b060', r:5.7, px:.88, py:.44, z:3.05,
+    src:'angela-ro-ro-amor-meu-grande-amor.mp3', inicio:0, dur:0,
+  },
+  {
+    id:'m7', titulo:'Preciso Dizer Que Te Amo', artista:'Cazuza',
+    frase:'“Preciso dizer que te amo.”',
+    col:'#f7d6e0', r:5.8, px:.39, py:.79, z:3.1,
+    src:'cazuza-preciso-dizer-que-te-amo.mp3', inicio:0, dur:0,
+  },
+];
+
+// Sistema de áudio das estrelas
+const audioEstrela = new Audio();
+audioEstrela.volume = 0;
+let memCardAtiva = null;
+let progTimer = null;
+let estrelaFadeTimer = null;
+let volumeFadeTimer = null;
+
+function tocarEstrela(m, starElem) {
+  // Troca imediatamente a música anterior, sem deixar o fade antigo cortar a nova.
+  pararEstrela(false, true);
+
+  const hint = document.querySelector('.mem-card-hint');
+  if (hint) hint.textContent = 'tocando em loop · clique em outra estrela para trocar';
+
+  // A música principal fica muda enquanto a estrela selecionada toca.
+  fadeVolumePrincipal(0, 650);
+
+  const bar = document.getElementById('mem-bar');
+  if (bar) bar.style.width = '100%';
+
+  if (m.src) {
+    audioEstrela.loop = true;
+    audioEstrela.src = m.src;
+    audioEstrela.currentTime = m.inicio || 0;
+    audioEstrela.volume = 0;
+    audioEstrela.play().catch(()=>{
+      if (hint) hint.textContent = 'toque novamente na estrela para liberar o áudio';
+    });
+
+    let v = 0;
+    clearInterval(progTimer);
+    progTimer = setInterval(()=>{
+      v = Math.min(.88, v + .055);
+      audioEstrela.volume = v;
+      if (v >= .88) clearInterval(progTimer);
+    }, 60);
+  } else {
+    if (hint) hint.textContent = 'áudio indisponível neste pacote';
+  }
+
+  document.getElementById('mem-titulo').textContent = m.titulo;
+  document.getElementById('mem-artista').textContent = m.artista;
+  document.getElementById('mem-frase').textContent = m.frase;
+  posicionarCard(starElem);
+  memCardAtiva = m.id;
+}
+
+function pararEstrela(restaurarPrincipal = true, instantaneo = false) {
+  clearInterval(progTimer);
+  clearInterval(estrelaFadeTimer);
+  cancelAnimationFrame(volumeFadeTimer);
+
+  const card = document.getElementById('mem-card');
+  if(card) card.classList.remove('vis');
+
+  if (instantaneo) {
+    audioEstrela.pause();
+    audioEstrela.loop = false;
+    audioEstrela.volume = 0;
+    try { audioEstrela.currentTime = 0; } catch(e) {}
+  } else {
+    let v = audioEstrela.volume;
+    estrelaFadeTimer = setInterval(()=>{
+      v = Math.max(0, v - .08);
+      audioEstrela.volume = v;
+      if(v <= 0){
+        audioEstrela.pause();
+        audioEstrela.loop = false;
+        try { audioEstrela.currentTime = 0; } catch(e) {}
+        clearInterval(estrelaFadeTimer);
+      }
+    }, 60);
+  }
+
+  if (restaurarPrincipal) fadeVolumePrincipal(.72, 1200);
+  document.querySelectorAll('.ls[data-music]').forEach(btn => btn.classList.remove('ativa'));
+  memCardAtiva = null;
+  const bar = document.getElementById('mem-bar');
+  if(bar) bar.style.width = '0%';
+}
+
+function posicionarCard(starEl) {
+  const card = document.getElementById('mem-card');
+  if (!card) return;
+  const rect = (starEl && starEl.getBoundingClientRect) ? starEl.getBoundingClientRect()
+              : { left: innerWidth/2, top: innerHeight/2, width:0, height:0 };
+  // Centraliza abaixo da estrela, evita sair da tela
+  let left = rect.left + rect.width/2;
+  let top  = rect.top  + rect.height + 18;
+  card.style.left   = '0';
+  card.style.top    = '0';
+  card.style.right  = 'auto';
+  card.style.bottom = 'auto';
+  card.style.transform = 'none';
+  requestAnimationFrame(()=>{
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    left = Math.max(12, Math.min(innerWidth - cw - 12, left - cw/2));
+    top  = top + ch > innerHeight - 12 ? rect.top - ch - 12 : top;
+    top  = Math.max(60, top);
+    card.style.left = left+'px';
+    card.style.top  = top+'px';
+    card.classList.add('vis');
+  });
+}
+
+function fecharMemCard() {
+  pararEstrela(true);
+}
+
+function terminarEstrela() {
+  pararEstrela(true);
+}
+
+function fadeVolumePrincipal(alvo, durMs) {
+  cancelAnimationFrame(volumeFadeTimer);
+  const t0 = performance.now();
+  const v0 = $audio.volume;
+  function step(now){
+    const p = clamp((now-t0)/durMs);
+    $audio.volume = mix(v0, alvo, smooth(p));
+    if(p < 1) volumeFadeTimer = requestAnimationFrame(step);
+  }
+  volumeFadeTimer = requestAnimationFrame(step);
+}
+
+// Fechar card com ESC
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape' && memCardAtiva) fecharMemCard();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && memCardAtiva) pararEstrela(true);
+});
+
+// Estrelas-frase clicáveis próximas ao texto do universo
+function acionarEstrelaMusical(id, el) {
+  const musica = MUSICAS.find(m => m.id === id);
+  if (!musica) return;
+  document.querySelectorAll('.ls[data-music]').forEach(btn => btn.classList.toggle('ativa', btn === el));
+  tocarEstrela(musica, el);
+  const rect = el.getBoundingClientRect();
+  const burst = document.createElement('div');
+  burst.className = 'star-burst';
+  burst.style.left = (rect.left + 10) + 'px';
+  burst.style.top = (rect.top + rect.height * 0.5) + 'px';
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), 950);
+}
+
+document.querySelectorAll('.ls[data-music]').forEach(el => {
+  let lastTap = 0;
+  const playFromButton = (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    lastTap = Date.now();
+    acionarEstrelaMusical(el.dataset.music, el);
+  };
+  el.addEventListener('click', (ev) => {
+    if (Date.now() - lastTap < 450) return;
+    playFromButton(ev);
+  });
+  el.addEventListener('touchend', playFromButton, { passive:false });
+});
+
+
+/* ─────────────────────────────────────────────────────────
+   CANVAS: UNIVERSO 3D — CAMPO DE ESTRELAS COM PARALAXE
+───────────────────────────────────────────────────────── */
+(function universo() {
+  const cv=document.getElementById('canvas-universo');
+  const ctx=cv.getContext('2d');
+  let W=0,H=0,stars=[],nebulae=[],camX=0,camY=0,mX=0,mY=0;
+  let hoverStar=null;
+  const PR=Math.min(window.devicePixelRatio||1,2);
+
+  const STAR_COLORS=['#ffffff','#ffffff','#ffffff','#f0e8ff','#ffe8f0','#e8f0ff','#d4a853','#c9b8f0','#f7d6e0'];
+
+  function resize() {
+    W=cv.clientWidth; H=cv.clientHeight;
+    cv.width=W*PR; cv.height=H*PR;
+    ctx.setTransform(PR,0,0,PR,0,0);
+    init();
+  }
+
+  function init() {
+    const n=Math.max(140,Math.min(580,~~((W*H)/1650)));
+    stars=Array.from({length:n},()=>({
+      x:Math.random()*W, y:Math.random()*H,
+      z:Math.random()*3+.2,
+      r:Math.random()*1.5+.25,
+      a:Math.random()*.65+.25,
+      tw:Math.random()*Math.PI*2,
+      ts:.012+Math.random()*.024,
+      col:STAR_COLORS[~~(Math.random()*STAR_COLORS.length)],
+      vx:(Math.random()-.5)*.018,
+      vy:(Math.random()-.5)*.018,
+    }));
+
+    // Estrelas "Você" e "Eu" (fixas, decorativas)
+    [{lbl:'Você',col:'#f7d6e0',r:4.5,px:.32,py:.38},
+     {lbl:'Eu',  col:'#d4a853',r:4.1,px:.68,py:.55}
+    ].forEach(s=>{
+      stars.push({x:W*s.px,y:H*s.py,z:3,r:s.r,a:1,tw:0,ts:.014,col:s.col,lbl:s.lbl,vx:0,vy:0,special:true});
+    });
+
+    // Estrelas-música — posições relativas ao viewport
+    MUSICAS.forEach(m=>{
+      stars.push({
+        x:W*m.px, y:H*m.py, z:m.z,
+        r:m.r, a:1,
+        tw:Math.random()*Math.PI*2,
+        ts:.008+Math.random()*.008,   // pulsação mais lenta, solene
+        col:m.col,
+        vx:0, vy:0,
+        musica:m, special:true,
+        brilhoExtra:0,  // cresce quando hover/ativo
+        pulso:Math.random()*Math.PI*2,
+      });
+    });
+
+    nebulae=[
+      {x:.14,y:.28,rx:.26,ry:.18,c:[100,28,188]},
+      {x:.78,y:.64,rx:.22,ry:.16,c:[185,18,78]},
+      {x:.52,y:.14,rx:.24,ry:.12,c:[18,58,168]},
+    ];
+  }
+
+  /* retorna posição de tela de uma estrela (considerando paralaxe) */
+  function posStar(s){ return {x:s.x+camX*s.z*.38, y:s.y+camY*s.z*.38}; }
+
+  /* encontra estrela-música sob o ponto (cx, cy) com tolerância */
+  function hitMusica(cx, cy) {
+    return stars.find(s=>{
+      if(!s.musica) return false;
+      const p=posStar(s);
+      return Math.hypot(cx-p.x, cy-p.y) <= s.r*4.8+14;
+    }) || null;
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.max(W,H)*.74);
+    bg.addColorStop(0,'#0d0520'); bg.addColorStop(.54,'#06090f'); bg.addColorStop(1,'#020408');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+    // Nebulosas
+    nebulae.forEach(n=>{
+      const cx=n.x*W+camX*.24, cy=n.y*H+camY*.24;
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(n.rx*W,n.ry*H));
+      g.addColorStop(0,`rgba(${n.c[0]},${n.c[1]},${n.c[2]},.056)`);
+      g.addColorStop(.45,`rgba(${n.c[0]},${n.c[1]},${n.c[2]},.026)`);
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,n.rx*W,n.ry*H,0,0,Math.PI*2); ctx.fill();
+    });
+
+    const t=Date.now()*.001;
+
+    stars.forEach(s=>{
+      s.tw+=s.ts;
+      const isHov = (hoverStar===s);
+      const isAtiva= s.musica && s.musica.id===memCardAtiva;
+
+      // Suaviza brilhoExtra
+      const alvoBrilho = (isHov||isAtiva) ? 1 : 0;
+      s.brilhoExtra = s.brilhoExtra !== undefined
+        ? s.brilhoExtra + (alvoBrilho - s.brilhoExtra)*.08
+        : 0;
+      const be = s.brilhoExtra||0;
+
+      const tw = s.musica
+        ? .72 + Math.sin(s.tw)*.28 + Math.sin(s.pulso+t*.7)*.18  // pulsação dupla para música
+        : .68 + Math.sin(s.tw)*.32;
+
+      const {x:px, y:py} = posStar(s);
+
+      if (s.musica) {
+        // ── ESTRELA-MÚSICA ──
+        // Anel pulsante externo
+        const ringR = s.r*(5.2+Math.sin(t*1.2+s.pulso)*1.6) + be*s.r*3.8;
+        const ring=ctx.createRadialGradient(px,py,ringR*.3,px,py,ringR);
+        ring.addColorStop(0,hexRgba(s.col,.0));
+        ring.addColorStop(.7,hexRgba(s.col,.04+be*.12));
+        ring.addColorStop(1,hexRgba(s.col,0));
+        ctx.fillStyle=ring; ctx.beginPath(); ctx.arc(px,py,ringR,0,Math.PI*2); ctx.fill();
+
+        // Segundo halo quando hover/ativo
+        if(be>.05){
+          const h2=ctx.createRadialGradient(px,py,0,px,py,s.r*14*be);
+          h2.addColorStop(0,hexRgba(s.col,.22*be));
+          h2.addColorStop(.5,hexRgba(s.col,.08*be));
+          h2.addColorStop(1,'rgba(0,0,0,0)');
+          ctx.fillStyle=h2; ctx.beginPath(); ctx.arc(px,py,s.r*14*be+s.r*4,0,Math.PI*2); ctx.fill();
+        }
+
+        // Halo base dourado/rosado
+        const glow=ctx.createRadialGradient(px,py,0,px,py,s.r*9);
+        glow.addColorStop(0,hexRgba(s.col,.40+be*.28));
+        glow.addColorStop(.5,hexRgba(s.col,.08+be*.1));
+        glow.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(px,py,s.r*9,0,Math.PI*2); ctx.fill();
+
+        // Núcleo brilhante
+        ctx.globalAlpha = .9+be*.1;
+        ctx.fillStyle = s.col;
+        ctx.beginPath(); ctx.arc(px,py,s.r*tw*(1+be*.25),0,Math.PI*2); ctx.fill();
+
+        // Spikes (4 raios estilo estrela)
+        ctx.globalAlpha = .32+be*.38;
+        ctx.strokeStyle = s.col;
+        ctx.lineWidth = .8+be*.5;
+        ctx.lineCap='round';
+        for(let sp=0;sp<4;sp++){
+          const ang=sp*Math.PI/2 + t*.12 + s.pulso;
+          const len=s.r*(2.2+Math.sin(t*.9+sp)*.4) + be*s.r*2.5;
+          ctx.beginPath();
+          ctx.moveTo(px+Math.cos(ang)*(s.r*.8), py+Math.sin(ang)*(s.r*.8));
+          ctx.lineTo(px+Math.cos(ang)*len, py+Math.sin(ang)*len);
+          ctx.stroke();
+        }
+        ctx.globalAlpha=1;
+
+        // Ícone de nota musical flutuante
+        const noteAlpha = .35 + Math.sin(t*1.1+s.pulso)*.15 + be*.3;
+        ctx.font=`${9+be*3}px Inter,sans-serif`;
+        ctx.textAlign='center';
+        ctx.fillStyle=s.col;
+        ctx.globalAlpha=noteAlpha;
+        ctx.fillText('♪', px+s.r*1.8, py-s.r*1.8);
+        ctx.globalAlpha=1;
+
+      } else {
+        // ── ESTRELA NORMAL / ESPECIAL ──
+        if(s.r>2){
+          const glow=ctx.createRadialGradient(px,py,0,px,py,s.r*7.5);
+          glow.addColorStop(0,hexRgba(s.col,.2));
+          glow.addColorStop(1,'rgba(0,0,0,0)');
+          ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(px,py,s.r*7.5,0,Math.PI*2); ctx.fill();
+        }
+        ctx.globalAlpha=s.a*tw;
+        ctx.fillStyle=s.col;
+        ctx.beginPath(); ctx.arc(px,py,s.r*tw,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha=1;
+        if(s.lbl){
+          ctx.font='500 12px Inter,sans-serif'; ctx.textAlign='center';
+          ctx.fillStyle=s.col; ctx.globalAlpha=.75;
+          ctx.fillText(s.lbl,px,py+s.r*3+16); ctx.globalAlpha=1;
+        }
+      }
+
+      if(!s.special){
+        s.x+=s.vx; s.y+=s.vy;
+        if(s.x<-10)s.x=W+10; if(s.x>W+10)s.x=-10;
+        if(s.y<-10)s.y=H+10; if(s.y>H+10)s.y=-10;
+      }
+    });
+
+    // Fio entre "Você" e "Eu"
+    const sv=stars.find(s=>s.lbl==='Você');
+    const se=stars.find(s=>s.lbl==='Eu');
+    if(sv&&se){
+      const p1=posStar(sv), p2=posStar(se);
+      const pts=[];
+      for(let i=0;i<=48;i++){
+        const q=i/48;
+        pts.push({
+          x:mix(p1.x,p2.x,q)+Math.sin(q*14+t*1.4)*8,
+          y:mix(p1.y,p2.y,q)+Math.cos(q*9+t*1.1)*11+Math.sin(q*Math.PI*3)*5
+        });
+      }
+      const pulse=.18+Math.sin(t*1.55)*.07;
+      ctx.strokeStyle=`rgba(200,16,46,${pulse})`; ctx.lineWidth=1.3; ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length-1;i++){const xc=(pts[i].x+pts[i+1].x)/2,yc=(pts[i].y+pts[i+1].y)/2;ctx.quadraticCurveTo(pts[i].x,pts[i].y,xc,yc)}
+      ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y); ctx.stroke();
+    }
+    raf(draw);
+  }
+
+  // ── TOOLTIP ──
+  const $tip = document.getElementById('star-tip');
+  let tipTimer = null;
+
+  function mostrarTip(s, cx, cy) {
+    if(!$tip) return;
+    $tip.textContent = s.musica.titulo;
+    const tipW = Math.min(320, s.musica.titulo.length*8+32);
+    let lx = cx - tipW/2, ly = cy - 36;
+    lx = Math.max(8, Math.min(innerWidth-tipW-8, lx));
+    ly = ly < 50 ? cy+24 : ly;
+    $tip.style.left = lx+'px';
+    $tip.style.top  = ly+'px';
+    clearTimeout(tipTimer);
+    $tip.classList.add('vis');
+  }
+
+  function esconderTip() {
+    $tip?.classList.remove('vis');
+  }
+
+  // ── INTERAÇÃO: MOUSE ──
+  cv.addEventListener('mousemove', e => {
+    const rect = cv.getBoundingClientRect();
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+    const hit = hitMusica(cx, cy);
+    if(hit !== hoverStar){
+      hoverStar = hit;
+      cv.style.cursor = hit ? 'pointer' : '';
+      if(hit) mostrarTip(hit, e.clientX, e.clientY);
+      else esconderTip();
+    }
+  }, {passive:true});
+
+  cv.addEventListener('mouseleave', () => {
+    hoverStar = null;
+    cv.style.cursor = '';
+    esconderTip();
+  });
+
+  // ── INTERAÇÃO: CLIQUE ──
+  cv.addEventListener('click', e => {
+    const rect = cv.getBoundingClientRect();
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+    const hit = hitMusica(cx, cy);
+    if(!hit) return;
+    esconderTip();
+    // Anel de explosão
+    const burst = document.createElement('div');
+    burst.className='star-burst';
+    burst.style.left = e.clientX+'px';
+    burst.style.top  = e.clientY+'px';
+    document.body.appendChild(burst);
+    setTimeout(()=>burst.remove(), 950);
+    // Abre card
+    tocarEstrela(hit.musica, {getBoundingClientRect:()=>({
+      left:e.clientX, top:e.clientY, width:0, height:0
+    })});
+  });
+
+  // ── INTERAÇÃO: TOQUE (mobile) ──
+  cv.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    const rect = cv.getBoundingClientRect();
+    const cx = t.clientX - rect.left;
+    const cy = t.clientY - rect.top;
+    const hit = hitMusica(cx, cy);
+    if(!hit) return;
+    e.preventDefault();
+    tocarEstrela(hit.musica, {getBoundingClientRect:()=>({
+      left:t.clientX, top:t.clientY, width:0, height:0
+    })});
+  }, {passive:false});
+
+  // Paralaxe mouse
+  document.addEventListener('mousemove',e=>{
+    mX=(e.clientX/innerWidth-.5)*2; mY=(e.clientY/innerHeight-.5)*2;
+  },{passive:true});
+  // Paralaxe touch
+  document.addEventListener('touchmove',e=>{
+    const t=e.touches[0];
+    mX=(t.clientX/innerWidth-.5)*2; mY=(t.clientY/innerHeight-.5)*2;
+  },{passive:true});
+
+  function camLoop(){
+    camX+=(mX*36-camX)*.034; camY+=(mY*36-camY)*.034;
+    raf(camLoop);
+  }
+  window.addEventListener('resize',resize,{passive:true});
+  resize(); draw(); camLoop();
+})();
+
+/* ─────────────────────────────────────────────────────────
+   CANVAS: FIO DO DESTINO — ONDULADO E FLUIDO
+───────────────────────────────────────────────────────── */
+(function fioAnimado() {
+  const cv=document.getElementById('canvas-fio');
+  const ctx=cv.getContext('2d');
+  let W=0,H=0;
+  const PR=Math.min(window.devicePixelRatio||1,2);
+
+  function resize(){
+    W=cv.clientWidth; H=cv.clientHeight;
+    cv.width=W*PR; cv.height=H*PR;
+    ctx.setTransform(PR,0,0,PR,0,0);
+  }
+
+  const BASE=[
+    [-.08,.70],[.10,.28],[.24,.60],[.38,.22],
+    [.52,.72],[.67,.34],[.82,.64],[1.06,.30]
+  ];
+
+  function pontos(t){
+    return BASE.map((p,i)=>({
+      x:p[0]*W+Math.sin(t*.55+i*.8)*(W*.016),
+      y:p[1]*H+Math.sin(t*.82+i*1.3)*(H*(i%2?.05:.07))+Math.cos(t*.42+i)*(H*.018)
+    }));
+  }
+
+  function linhaFio(pts, cor, alpha, lw){
+    if(pts.length<2) return;
+    ctx.strokeStyle=hexRgba(cor,alpha); ctx.lineWidth=lw;
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length-1;i++){
+      const xc=(pts[i].x+pts[i+1].x)/2, yc=(pts[i].y+pts[i+1].y)/2;
+      ctx.quadraticCurveTo(pts[i].x,pts[i].y,xc,yc);
+    }
+    ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y); ctx.stroke();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const t=Date.now()*.001;
+    const pts=pontos(t);
+    const pulse=.52+Math.sin(t*1.4)*.12;
+
+    // Brilho suave
+    linhaFio(pts,'#ff5a73',.12+pulse*.08,5.4);
+    // Fio principal
+    linhaFio(pts,'#c8102e',.74,1.15);
+
+    // Enroscos
+    pts.slice(1,-1).forEach((pt,i)=>{
+      if(i%2!==0) return;
+      const r=10+(i%3)*6+Math.sin(t*1.2+i)*3;
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(200,16,46,${.16+(i%3)*.05})`;
+      ctx.lineWidth=.8;
+      ctx.arc(pt.x+8,pt.y-5,Math.max(4,r),.2,Math.PI*1.55);
+      ctx.stroke();
+    });
+
+    // Partículas deslizantes
+    for(let i=0;i<pts.length-1;i++){
+      const prog=(t*.11+i*.17)%1;
+      const p1=pts[i], p2=pts[i+1];
+      const px=p1.x+(p2.x-p1.x)*prog, py=p1.y+(p2.y-p1.y)*prog;
+      const g=ctx.createRadialGradient(px,py,0,px,py,12);
+      g.addColorStop(0,'rgba(255,222,222,.86)'); g.addColorStop(1,'rgba(255,80,100,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,12,0,Math.PI*2); ctx.fill();
+    }
+    raf(draw);
+  }
+
+  window.addEventListener('resize',resize,{passive:true});
+  resize(); draw();
+})();
+
+/* ─────────────────────────────────────────────────────────
+   SCROLL REVEAL + TIMELINE STAGGER
+───────────────────────────────────────────────────────── */
+(function reveal() {
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting) return;
+      e.target.classList.add('vis');
+      io.unobserve(e.target);
+    });
+  },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    el.style.transitionDelay = (i%6)*.06+'s';
+    io.observe(el);
+  });
+})();
+
+/* ─────────────────────────────────────────────────────────
+   GALERIA
+───────────────────────────────────────────────────────── */
+let slotAtual=null;
+
+function abrirFoto(slot){
+  slotAtual=slot;
+  document.getElementById('file-input').click();
+}
+
+function carregarFoto(ev){
+  const file=ev.target.files[0];
+  if(!file||!slotAtual||!file.type.startsWith('image/')) return;
+  const idx=slotAtual.dataset.index;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const src=e.target.result;
+    try{ localStorage.setItem(`foto-${idx}`,src); }catch(err){}
+    aplicarFoto(slotAtual,src);
+    slotAtual=null; ev.target.value='';
+  };
+  reader.readAsDataURL(file);
+}
+
+function aplicarFoto(slot,src){
+  const ph=slot.querySelector('.foto-ph');
+  let img=slot.querySelector('img');
+  if(!img){
+    img=document.createElement('img');
+    img.alt=slot.querySelector('.foto-ph-txt')?.textContent||'Foto';
+    slot.insertBefore(img,ph);
+    img.addEventListener('dblclick',e=>{e.stopPropagation();abrirLightbox(img.src)});
+  }
+  img.src=src;
+  if(ph) ph.style.display='none';
+}
+
+function restaurarFotos(){
+  document.querySelectorAll('.foto-slot').forEach(slot=>{
+    const src=localStorage.getItem(`foto-${slot.dataset.index}`);
+    if(src) aplicarFoto(slot,src);
+  });
+}
+
+function limparFotos(){
+  if(!confirm('Remover todas as fotos salvas neste navegador?')) return;
+  document.querySelectorAll('.foto-slot').forEach(slot=>{
+    localStorage.removeItem(`foto-${slot.dataset.index}`);
+    slot.querySelector('img')?.remove();
+    const ph=slot.querySelector('.foto-ph');
+    if(ph) ph.style.display='flex';
+  });
+}
+
+/* ─────────────────────────────────────────────────────────
+   LIGHTBOX
+───────────────────────────────────────────────────────── */
+function abrirLightbox(src){
+  document.getElementById('lightbox-img').src=src;
+  document.getElementById('lightbox').classList.add('ativa');
+}
+function fecharLightbox(e){
+  if(e.target.id==='lightbox'||e.target.classList.contains('lightbox-close')){
+    document.getElementById('lightbox').classList.remove('ativa');
+    document.getElementById('lightbox-img').src='';
+  }
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('lightbox').classList.remove('ativa'); });
+</script>
+</body>
+</html>
